@@ -10,3 +10,4 @@ sentence-transformers
 pypdf
 unstructured
 python-dotenv
+pip install langchain-community
