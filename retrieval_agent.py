@@ -1,13 +1,11 @@
-from collections.abc import Iterable
-
+import collections.abc
 from langchain_core.documents import Document
 
 from config import chat_model
 from vector_store import load_vector_store
 
 DEFAULT_RESULT_COUNT = 4
-
-
+DATA_DIR = r"C: \Users\KIIT\OneDrive\Documents\HackerRank_AI_Agent_Challenge\practice(CampusMate-AI)\requirements.txt"
 def retrieve_documents(
     query: str,
     k: int = DEFAULT_RESULT_COUNT,
@@ -21,7 +19,7 @@ def retrieve_documents(
     return load_vector_store().similarity_search(query.strip(), k=k)
 
 
-def format_context(documents: Iterable[Document]) -> str:
+def format_context(documents: collections.abc.Iterable[Document]) -> str:
     """Format retrieved documents with source and page metadata."""
     formatted: list[str] = []
     for document in documents:
