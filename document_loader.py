@@ -1,41 +1,35 @@
 import logging
 from pathlib import Path
-
 from langchain_core.documents import Document
 from pypdf import PdfReader
 from pypdf.errors import PdfReadError
 
-PDF_DIRECTORY = Path(__file__).parent / "data" / "raw_documents"
+try:
+    from config import PDF_DIRECTORY
+except ImportError:
+    PDF_DIRECTORY = Path("data")
 
 
-def load_pdf_documents(pdf_directory: str | Path = PDF_DIRECTORY) -> list[Document]:
+def load_pdf_documents(
+    pdf_directory: str | Path = PDF_DIRECTORY,
+) -> list[Document]:
     directory = Path(pdf_directory)
-    if not directory.is_dir():
-        legacy_directory = directory.with_name("raw__documents")
-        if directory == PDF_DIRECTORY and legacy_directory.is_dir():
-            logging.warning(
-                "PDF folder %s does not exist; using %s instead",
-                directory,
-                legacy_directory,
-            )
-            directory = legacy_directory
-        else:
-            raise FileNotFoundError(f"PDF folder does not exist: {directory}")
-
     documents: list[Document] = []
 
-    for pdf_path in sorted(directory.iterdir()):
-        if not pdf_path.is_file() or pdf_path.suffix.lower() != ".pdf":
-            continue
+    if not directory.exists():
+        logging.warning("Directory does not exist: %s", directory)
+        return documents
+        for pdf_path in sorted(directory.iterdir()):
+            if not pdf_path.is_file() or pdf_path.suffix.lower() != ".pdf":
+                continue
 
         file_documents: list[Document] = []
         try:
             reader = PdfReader(str(pdf_path))
-            for page_number, page in enumerate(reader.pages, start=1):
+            for page_number, page in enumerate(reader.pages):
                 text = page.extract_text()
                 if text is None or not text.strip():
                     continue
-
                 file_documents.append(
                     Document(
                         page_content=text,
@@ -46,16 +40,9 @@ def load_pdf_documents(pdf_directory: str | Path = PDF_DIRECTORY) -> list[Docume
                     )
                 )
         except (OSError, PdfReadError) as error:
-            logging.warning("Skipping unreadable PDF %s: %s", pdf_path.name, error)
-            continue
+            logging.warning("Skipping unreadable PDF %s: %s", pdf_path, error)
+            return documents
 
         documents.extend(file_documents)
 
     return documents
-
-
-if __name__ == "__main__":
-    loaded_documents = load_pdf_documents()
-    print(f"Loaded {len(loaded_documents)} non-empty PDF pages.")
-    for document in loaded_documents:
-        print(f"{document.metadata['source']} | page {document.metadata['page']}")

@@ -1,0 +1,12 @@
+langchain
+langchain-core
+langchain-community
+langchain-text-splitters
+chromadb
+langchain-openai
+langchain-google-genai
+langchain-huggingface
+sentence-transformers
+pypdf
+unstructured
+python-dotenv
